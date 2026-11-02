@@ -647,6 +647,15 @@ const config = {
 			"text": "超星",
 			"url": "https://www.chaoxing.com/",
 			"show": false
+		},
+		{
+			"go": "前往>>",
+			"img": "/img/xmkp/default-cover.jpg",
+			"title": "UOM",
+			"subtitle": "民用无人驾驶航空器综合管理平台",
+			"text": "国家无人驾驶航空器一体化综合监管服务平台",
+			"url": "https://uom.caac.gov.cn/",
+			"show": false
 		}
 	],
 	"statement": [
