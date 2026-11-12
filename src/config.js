@@ -656,6 +656,15 @@ const config = {
 			"text": "国家无人驾驶航空器一体化综合监管服务平台",
 			"url": "https://uom.caac.gov.cn/",
 			"show": false
+		},
+		{
+			"go": "前往>>",
+			"img": "/img/xmkp/default-cover.jpg",
+			"title": "豆包",
+			"subtitle": "豆包",
+			"text": "豆小姐",
+			"url": "https://www.doubao.com/",
+			"show": false
 		}
 	],
 	"statement": [
