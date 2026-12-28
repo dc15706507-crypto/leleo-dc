@@ -254,12 +254,13 @@ const config = {
 		},
 		{
 			"go": "🚀 前往",
-			"img": "/img/xmkp/default-cover.jpg",
+			"img": "/img/xmkp/icons/proxy-eky-pages-dev.png",
 			"title": "edgetunnel 设置页面",
 			"subtitle": "我已经部署好的魔法",
 			"text": "还可以使用起来还算是好用，跟花钱的差不多，就是可用数量少",
 			"url": "https://proxy-eky.pages.dev/admin",
-			"show": false
+			"show": false,
+			"icon": true
 		},
 		{
 			"go": "🚀 前往",
@@ -268,7 +269,8 @@ const config = {
 			"subtitle": "Rss爬取新闻",
 			"text": "简单爬取总结新闻的网站",
 			"url": "https://newsnow.busiyi.world/",
-			"show": false
+			"show": false,
+			"icon": true
 		},
 		{
 			"go": "👍 前往",
@@ -277,16 +279,18 @@ const config = {
 			"subtitle": "XN博客站",
 			"text": "有很多的内容包括所有\n免费的云服务器主机、免费的二级域名（需要积分但是每天签到都可以领取）",
 			"url": "https://asianb.dpdns.org/",
-			"show": false
+			"show": false,
+			"icon": true
 		},
 		{
 			"go": "🗂️ 前往",
-			"img": "/img/xmkp/default-cover.jpg",
+			"img": "/img/xmkp/icons/pan-moe.png",
 			"title": "萌盘",
 			"subtitle": "OpenList网盘",
 			"text": "现在使用replit部署openlist网站，进行文件储存中转，使用自搭建的服务器做内网穿透上公网；openlist来代理使其变成公网服务器网盘（openlist可以代理所有市面上的网盘）",
 			"url": "https://pan.moe/home?path=%2F",
-			"show": false
+			"show": false,
+			"icon": true
 		},
 		{
 			"go": "🎨 前往",
@@ -295,7 +299,8 @@ const config = {
 			"subtitle": "屎山最多的网站",
 			"text": "有用但不多的东西，有的时候可以找到需要的内容，但是大部分要收费（很气人）",
 			"url": "https://www.csdn.net/",
-			"show": false
+			"show": false,
+			"icon": true
 		},
 		{
 			"go": "💍 前往",
@@ -304,7 +309,8 @@ const config = {
 			"subtitle": "纯英文的网站，好用是真的好用",
 			"text": "有用但是翻译看着真难受",
 			"url": "https://github.com/",
-			"show": false
+			"show": false,
+			"icon": true
 		},
 		{
 			"go": "🔍 前往",
@@ -322,7 +328,8 @@ const config = {
 			"subtitle": "2个免费的org域名",
 			"text": "可以获得免费的.org后缀的域名，但是一个GitHub绑定的账号免费版本的只能有两个域名",
 			"url": "https://dash.domain.digitalplat.org/auth/login",
-			"show": false
+			"show": false,
+			"icon": true
 		},
 		{
 			"go": "🔍 前往",
@@ -331,7 +338,8 @@ const config = {
 			"subtitle": "DNS代理，可以在中国使用虽然有点慢但是安全",
 			"text": "DNS解析（免费），好用可以在中国使用，就是页面有些乱",
 			"url": "https://dash.cloudflare.com/",
-			"show": false
+			"show": false,
+			"icon": true
 		},
 		{
 			"go": "🗃 前往",
@@ -349,7 +357,8 @@ const config = {
 			"subtitle": "日常的笔记网站",
 			"text": "比较好用的笔记网站，日常上课做的笔记挺多的",
 			"url": "https://mubu.com/app",
-			"show": false
+			"show": false,
+			"icon": true
 		},
 		{
 			"go": "🚀 前往",
@@ -358,79 +367,88 @@ const config = {
 			"subtitle": "ICP备案网站（第三方）",
 			"text": "第三方的icp备案，里面还有网盘、社区、邮箱（全是萌国的）",
 			"url": "https://icp.gov.moe/aboutus.php",
-			"show": false
+			"show": false,
+			"icon": true
 		},
 		{
 			"go": "🔍 前往",
-			"img": "/img/xmkp/default-cover.jpg",
+			"img": "/img/xmkp/icons/www-shenfendaquan-com.png",
 			"title": "美国身份信息",
 			"subtitle": "其实啥身份都有",
 			"text": "好用但是不常用，而且自带邮箱只是需要注册登入（还没试过要不要钱）",
 			"url": "https://www.shenfendaquan.com/#google_vignette",
-			"show": false
+			"show": false,
+			"icon": true
 		},
 		{
 			"go": "🔍 前往",
-			"img": "/img/xmkp/infinityfree-favicon.ico",
+			"img": "/img/xmkp/icons/dash-infinityfree-com.png",
 			"title": "infinityfree",
 			"subtitle": "免费域名和服务器",
 			"text": "不知道好不好用，但是可以申请免费的服务器和域名",
 			"url": "https://dash.infinityfree.com/accounts",
-			"show": false
+			"show": false,
+			"icon": true
 		},
 		{
 			"go": "🔍 前往",
-			"img": "/img/xmkp/稀土掘金-favicon.ico",
+			"img": "/img/xmkp/icons/juejin-cn.png",
 			"title": "稀土掘金",
 			"subtitle": "程序员必备网站",
 			"text": "跟csdn差不多但是没那么坑",
 			"url": "https://juejin.cn/",
-			"show": false
+			"show": false,
+			"icon": true
 		},
 		{
 			"go": "🚀 前往",
-			"img": "/img/xmkp/blog-favicon.ico",
+			"img": "/img/xmkp/icons/blog-cmliussss-com.png",
 			"title": "免费梯子部署方法",
 			"subtitle": "自己搭建",
 			"text": "一个博主研究的自己搭建免费梯子，部署很简单，全部是使用cf来进行部署的，并且给了免费域名获取的链接\n可免费注册的CNAME域名\nDNSHE：https://www.dnshe.com/ 部分域名可托管CF，邀请码：CY483A4A4B\nDigitalPlat: https://domain.digitalplat.org/ 部分域名可托管CF\nClouDNS：https://www.cloudns.net/index/lang/chs\ndynv6：https://dynv6.com/\nZoneABC：https://zoneabc.net/",
 			"url": "https://blog.cmliussss.com/p/edt2/#%F0%9F%9A%80-Edgetunnel2-0-%E5%85%A8%E6%96%B0%E7%89%88%E6%9C%AC%EF%BC%8C%E5%B0%B1%E6%98%AF%E8%BF%99%E4%B9%88%E7%AE%80%E5%8D%95%EF%BC%81-%E5%B0%B1%E6%98%AF%E8%BF%99%E4%B9%88%E6%96%B9%E4%BE%BF%EF%BC%81",
-			"show": false
+			"show": false,
+			"icon": true
 		},
 		{
 			"go": "🚀 前往",
-			"img": "/img/xmkp/dnshe-favicon.ico",
+			"img": "/img/xmkp/icons/my-dnshe-com.png",
 			"title": "DNSHE免费域名管理平台",
 			"subtitle": "免费域名",
 			"text": "可以获取三个免费域名并代理",
 			"url": "https://my.dnshe.com/",
-			"show": false
+			"show": false,
+			"icon": true
 		},
 		{
 			"go": "🚀 前往",
-			"img": "/img/xmkp/itdog-favicon.ico",
+			"img": "/img/xmkp/icons/www-itdog-cn.png",
 			"title": "ITDOG",
 			"subtitle": "在线ping",
 			"text": "用于测试域名或者ip通讯与联通情况",
 			"url": "https://www.itdog.cn/",
-			"show": false
+			"show": false,
+			"icon": true
 		},
 		{
 			"go": "🚀 前往",
-			"img": "/img/xmkp/default-cover.jpg",
+			"img": "/img/xmkp/icons/pub0-riolu-icu.png",
 			"title": "精灵学院",
 			"subtitle": "购买梯子流量的网站",
 			"text": "目前发现最便宜的网站",
 			"url": "https://pub0.riolu.icu/",
-			"show": false
+			"show": false,
+			"icon": true
 		},
 		{
 			"go": "🚀 前往",
-			"img": "/img/xmkp/hpg.jpg",
+			"img": "/img/xmkp/icons/imacos-top.png",
 			"title": "黑苹果屋",
 			"subtitle": "安装下载苹果系统",
 			"text": "黑苹果系统全部系统，什么方法都有",
 			"url": "https://imacos.top/",
-			"show": false
+			"show": false,
+			"icon": true
 		},
 		{
 			"go": "🚀 前往",
@@ -439,61 +457,68 @@ const config = {
 			"subtitle": "我自己的服务器",
 			"text": "自己的服务器",
 			"url": "http://47.115.202.254:7878",
-			"show": false
+			"show": false,
+			"icon": true
 		},
 		{
 			"go": "🚀 前往",
-			"img": "/img/xmkp/网站线路监测-favicon.ico",
+			"img": "/img/xmkp/icons/dashboard-uptimerobot-com.png",
 			"title": "网站线路监测",
 			"subtitle": "uptimerobot网站线路的检测",
 			"text": "查看是否正常启动网站",
 			"url": "https://dashboard.uptimerobot.com/",
-			"show": false
+			"show": false,
+			"icon": true
 		},
 		{
 			"go": "🚀 前往",
-			"img": "/img/xmkp/default-cover.jpg",
+			"img": "/img/xmkp/icons/mindows-cn.png",
 			"title": "mindows",
 			"subtitle": "手机平板刷windows系统的网站",
 			"text": "永久免费可以查找可以刷的机型",
 			"url": "https://mindows.cn/",
-			"show": false
+			"show": false,
+			"icon": true
 		},
 		{
 			"go": "🚀 前往",
-			"img": "/img/xmkp/图床-favicon.gif",
+			"img": "/img/xmkp/icons/imgchr-com.png",
 			"title": "图床",
 			"subtitle": "免费储存照片的网站",
 			"text": "最大支持单次上传5mb的图片",
 			"url": "https://imgchr.com/",
-			"show": false
+			"show": false,
+			"icon": true
 		},
 		{
 			"go": "🚀 前往",
-			"img": "/img/xmkp/随机密码生成器-favicon.ico",
+			"img": "/img/xmkp/icons/www-avast-com.png",
 			"title": "随机密码生成器",
 			"subtitle": "随机密码生成器",
 			"text": "随机生成密码",
 			"url": "https://www.avast.com/random-password-generator#pc",
-			"show": false
+			"show": false,
+			"icon": true
 		},
 		{
 			"go": "🚀 前往",
-			"img": "/img/xmkp/default-cover.jpg",
+			"img": "/img/xmkp/icons/xheishou-com.png",
 			"title": "X黑手网",
 			"subtitle": "网络安全学习软件",
 			"text": "里面有大量的网络安全软件还有教程",
 			"url": "https://xheishou.com/",
-			"show": false
+			"show": false,
+			"icon": true
 		},
 		{
 			"go": "🚀 前往",
-			"img": "/img/xmkp/default-cover.jpg",
+			"img": "/img/xmkp/icons/finance-worldmonitor-app.png",
 			"title": "全球新闻",
 			"subtitle": "MONITOR",
 			"text": "GitHub开源项目，可以提取全球的内容，随时查看国际事件",
 			"url": "https://finance.worldmonitor.app/",
-			"show": false
+			"show": false,
+			"icon": true
 		},
 		{
 			"go": "🚀 前往",
@@ -502,7 +527,8 @@ const config = {
 			"subtitle": "内网穿透",
 			"text": "内网穿透网站自带部署免费域名和ssl认证",
 			"url": "https://panel.chmlfrp.net/home",
-			"show": false
+			"show": false,
+			"icon": true
 		},
 		{
 			"go": "🚀 前往",
@@ -511,52 +537,58 @@ const config = {
 			"subtitle": "暂时部署的alist，一个动态虚拟免费服务器",
 			"text": "不知道可以部署几个但是可以部署openlist",
 			"url": "https://replit.com/",
-			"show": false
+			"show": false,
+			"icon": true
 		},
 		{
 			"go": "🚀 前往",
-			"img": "/img/xmkp/api-favicon.ico",
+			"img": "/img/xmkp/icons/api-iamhc-cn.png",
 			"title": "新疆幻城网安科技公益大模型api",
 			"subtitle": "新疆幻城网安科技公益大模型api",
 			"text": "免费api模型",
 			"url": "https://api.iamhc.cn/console",
-			"show": false
+			"show": false,
+			"icon": true
 		},
 		{
 			"go": "🚀 前往",
-			"img": "/img/xmkp/国家超算互联网-favicon.ico",
+			"img": "/img/xmkp/icons/www-scnet-cn.png",
 			"title": "国家超算互联网",
 			"subtitle": "国家超算互联网",
 			"text": "国家超算互联网；API购买",
 			"url": "https://www.scnet.cn/ui/console/index.html#/llm/coding-plan",
-			"show": false
+			"show": false,
+			"icon": true
 		},
 		{
 			"go": "🚀 前往",
-			"img": "/img/xmkp/linuxmirrors-favicon.ico",
+			"img": "/img/xmkp/icons/linuxmirrors-cn.png",
 			"title": "linuxmirrors",
 			"subtitle": "linuxmirrors",
 			"text": "Linux系统镜像源",
 			"url": "https://linuxmirrors.cn/use/",
-			"show": false
+			"show": false,
+			"icon": true
 		},
 		{
 			"go": "🚀 前往",
-			"img": "/img/xmkp/novmnet-favicon.ico",
+			"img": "/img/xmkp/icons/novm-net.png",
 			"title": "NOVM.NET",
 			"subtitle": "NOVM.NET",
 			"text": "免费云服务，扣除的费用是网络使用费用",
 			"url": "https://novm.net/",
-			"show": false
+			"show": false,
+			"icon": true
 		},
 		{
 			"go": "🚀 前往",
-			"img": "/img/xmkp/clawhub-favicon.ico",
+			"img": "/img/xmkp/icons/clawhub-ai.png",
 			"title": "clawhub",
 			"subtitle": "clawhub",
 			"text": "openclaw的技能网站",
 			"url": "https://clawhub.ai/",
-			"show": false
+			"show": false,
+			"icon": true
 		},
 		{
 			"go": "🦞 前往",
@@ -565,7 +597,8 @@ const config = {
 			"subtitle": "我的牛筋AI",
 			"text": "我养的龙虾",
 			"url": "http://127.0.0.1:18789/chat?session=agent%3Amain%3Aopenclaw-weixin%3Adirect%3Ao9cq803yp6ytfgjdsywx-6os0tcy%40im.wechat",
-			"show": false
+			"show": false,
+			"icon": true
 		},
 		{
 			"go": "🚀 前往",
@@ -574,97 +607,108 @@ const config = {
 			"subtitle": "G108服务器",
 			"text": "学校G108机房的飞牛NAS服务器",
 			"url": "http://47.115.202.254:8866/",
-			"show": false
+			"show": false,
+			"icon": true
 		},
 		{
 			"go": "前往>>",
-			"img": "/img/xmkp/default-cover.jpg",
+			"img": "/img/xmkp/icons/pan-huinian-online.png",
 			"title": "云盘",
 			"subtitle": "CZT的云盘",
 			"text": "用于储存的服务器",
 			"url": "http://pan.huinian.online/",
-			"show": true
+			"show": true,
+			"icon": true
 		},
 		{
 			"go": "📺前往>>",
-			"img": "/img/xmkp/default-cover.jpg",
+			"img": "/img/xmkp/icons/www-youtube-com.png",
 			"title": "YouTube",
 			"subtitle": "国外视频网站",
 			"text": "国外热门视频网站",
 			"url": "https://www.youtube.com/",
-			"show": false
+			"show": false,
+			"icon": true
 		},
 		{
 			"go": "前往>>",
-			"img": "/img/xmkp/default-cover.jpg",
+			"img": "/img/xmkp/icons/xintaikeji-eu-org.png",
 			"title": "苹果ID专卖店",
 			"subtitle": "苹果ID专卖店",
 			"text": "可用于购买国外手机号",
 			"url": "https://xintaikeji.eu.org/",
-			"show": false
+			"show": false,
+			"icon": true
 		},
 		{
 			"go": "前往>>",
-			"img": "/img/xmkp/default-cover.jpg",
+			"img": "/img/xmkp/icons/bulianglin-com.png",
 			"title": "科学上网",
 			"subtitle": "网络配置方面的资源",
 			"text": "YouTube博主不良林搭建的关于网络方面学习资源的网站",
 			"url": "https://bulianglin.com/",
-			"show": false
+			"show": false,
+			"icon": true
 		},
 		{
 			"go": "前往>>",
-			"img": "/img/xmkp/default-cover.jpg",
+			"img": "/img/xmkp/icons/openwrt-org.png",
 			"title": "OpenWrt支持设备",
 			"subtitle": "OpenWrt支持设备查找",
 			"text": "由OpenWrt官方搭建的查找OpenWrt系统支持设备的网站",
 			"url": "https://openwrt.org/toh/start",
-			"show": false
+			"show": false,
+			"icon": true
 		},
 		{
 			"go": "前往>>",
-			"img": "/img/xmkp/default-cover.jpg",
+			"img": "/img/xmkp/icons/ikuuu-win.png",
 			"title": "ikuuu VPN",
 			"subtitle": "ikuuu VPN",
 			"text": "vpn节点购买平台",
 			"url": "https://ikuuu.win/",
-			"show": false
+			"show": false,
+			"icon": true
 		},
 		{
 			"go": "📻前往>>",
-			"img": "/img/xmkp/default-cover.jpg",
+			"img": "/img/xmkp/icons/test-ustc-edu-cn.png",
 			"title": "测速网",
 			"subtitle": "中国科学技术大学测速网站",
 			"text": "用于网络测速",
 			"url": "https://test.ustc.edu.cn/",
-			"show": false
+			"show": false,
+			"icon": true
 		},
 		{
 			"go": "前往>>",
-			"img": "/img/xmkp/default-cover.jpg",
+			"img": "/img/xmkp/icons/www-chaoxing-com.png",
 			"title": "超星",
 			"subtitle": "学习通",
 			"text": "超星",
 			"url": "https://www.chaoxing.com/",
-			"show": false
+			"show": false,
+			"icon": true
 		},
 		{
 			"go": "前往>>",
-			"img": "/img/xmkp/default-cover.jpg",
+			"img": "/img/xmkp/icons/uom-caac-gov-cn.png",
 			"title": "UOM",
 			"subtitle": "民用无人驾驶航空器综合管理平台",
 			"text": "国家无人驾驶航空器一体化综合监管服务平台",
 			"url": "https://uom.caac.gov.cn/",
-			"show": false
+			"show": false,
+			"icon": true
 		},
 		{
 			"go": "前往>>",
-			"img": "/img/xmkp/default-cover.jpg",
+			"img": "/img/xmkp/icons/www-doubao-com.png",
 			"title": "豆包",
 			"subtitle": "豆包",
 			"text": "豆小姐",
 			"url": "https://www.doubao.com/",
-			"show": false
+			"show": false,
+			"icon": true
 		}
 	],
 	"statement": [

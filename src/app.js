@@ -72,7 +72,8 @@ export default {
         subtitle: '',
         text: '',
         url: '',
-        show: false
+        show: false,
+        icon: false
       },
       personalizedtags: null,
       videosrc: '',
@@ -580,7 +581,8 @@ export default {
         subtitle: '',
         text: '',
         url: '',
-        show: false
+        show: false,
+        icon: false
       };
       this.addProjectDialog = true;
     },
@@ -601,7 +603,8 @@ export default {
           subtitle: project.subtitle || '',
           text: project.text || '',
           url: project.url || '',
-          show: project.show || false
+          show: project.show || false,
+          icon: project.icon || false
         };
       }
       this.addProjectDialog = true;
@@ -618,7 +621,8 @@ export default {
         subtitle: '',
         text: '',
         url: '',
-        show: false
+        show: false,
+        icon: false
       };
       // 清除表单验证
       if (this.$refs.addProjectForm) {
@@ -671,6 +675,7 @@ export default {
         url: this.newProject.url.trim(),
         show: this.newProject.show
       };
+      if (this.newProject.icon) project.icon = true;
 
       if (this.editingProjectIndex !== null) {
         // 编辑模式：更新现有项目卡片
