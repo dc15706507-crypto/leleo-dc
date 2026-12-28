@@ -1,125 +1,174 @@
 <template>
-      <div>
+      <div class="nav-right">
         <div>
           <div :style="xs||sm?{'display':'none'}:{'font-size':'4rem'}" class="leleo-left-welcome" @dblclick="$emit('open-admin-password-dialog')">{{ configdata.welcometitle }}</div>
         </div>
         <div>
-          <v-row align="center">
-            <v-col cols="12" md="8">
-				<v-text-field class="v-card"
-					:style="xs||sm?{'display':'none'}:{}"
-					v-model="searchQuery"
-					placeholder="搜索..."
-					variant="outlined"
-					rounded
-					hide-details="true"
-					@keyup.enter="performSearch"
-					>
-					<template v-slot:prepend-inner>
-						<v-menu>
-							<template v-slot:activator="{ props }">
-							<v-btn
-								variant="text"
-								v-bind="props"
-								class="engine-btn"
-							>
-								{{ selectedEngine.title }}
-								<v-icon icon="mdi-chevron-down"></v-icon>
-							</v-btn>
-							</template>
-							<v-list class="glass-list">
-								<v-list-item
-									v-for="engine in searchEngines"
-									:key="engine.value"
-									@click="selectedEngine = engine"
-									density="compact"
-								>
-									{{ engine.title }}
-								</v-list-item>
-							</v-list>
-						</v-menu>
-					</template>
+          <v-row align="center" class="nav-top-row">
+            <v-col cols="12" md="8" class="pb-0">
+              <v-card class="search-card" variant="tonal" rounded="xl">
+                <div class="search-bar">
+                  <v-menu location="bottom start">
+                    <template v-slot:activator="{ props }">
+                      <button
+                        type="button"
+                        class="engine-btn"
+                        v-bind="props"
+                        :aria-label="'搜索引擎：' + selectedEngine.title"
+                      >
+                        {{ selectedEngine.title }}
+                        <v-icon icon="mdi-chevron-down" size="18"></v-icon>
+                      </button>
+                    </template>
+                    <v-list class="glass-list">
+                      <v-list-item
+                        v-for="engine in searchEngines"
+                        :key="engine.value"
+                        @click="selectEngine(engine)"
+                        density="compact"
+                      >
+                        <template v-slot:prepend>
+                          <v-icon :icon="engine.icon" size="18" class="mr-2"></v-icon>
+                        </template>
+                        {{ engine.title }}
+                      </v-list-item>
+                    </v-list>
+                  </v-menu>
 
-					<template v-slot:append-inner>
-						<v-btn
-						:icon="isUrl ? 'mdi-earth' : 'mdi-magnify'"
-						variant="text"
-						@click="performSearch"
-						></v-btn>
-					</template>
-					</v-text-field>
-            	<typewriter class="ma-3 d-flex align-center justify-center" style="min-height: 200px; cursor: pointer;" @dblclick="handleTypewriterDoubleClick"></typewriter>
+                  <input
+                    ref="searchInput"
+                    v-model="searchQuery"
+                    class="search-input"
+                    type="text"
+                    autocomplete="off"
+                    autocapitalize="off"
+                    spellcheck="false"
+                    enterkeyhint="search"
+                    :placeholder="isFiltering ? '继续输入以筛选站点…' : '搜索站点 / 输入网址 / 按 / 聚焦'"
+                    aria-label="搜索站点或网页"
+                    @keydown.enter="onEnter"
+                    @keydown.esc.prevent="clearSearch"
+                  />
+
+                  <button
+                    type="button"
+                    class="search-go"
+                    :aria-label="isUrl ? '打开网址' : ('用 ' + selectedEngine.title + ' 搜索')"
+                    :title="isUrl ? '打开网址' : '网页搜索'"
+                    @click="performSearch"
+                  >
+                    <v-icon :icon="isUrl ? 'mdi-earth' : 'mdi-magnify'" size="20"></v-icon>
+                  </button>
+                </div>
+                <div class="search-hint">
+                  <template v-if="isFiltering">
+                    匹配到 {{ displayedCards.length }} 个站点 · Enter 打开第一个 · Ctrl+Enter 网页搜索
+                  </template>
+                  <template v-else>
+                    Enter 搜索 · Ctrl/⌘ + K 聚焦 · 粘贴网址可直接打开
+                  </template>
+                </div>
+              </v-card>
+
+              <typewriter class="typewriter-box" @dblclick="handleTypewriterDoubleClick"></typewriter>
             </v-col>
+
             <v-col cols="12" md="4" align="center">
-              <v-card class="ma-3" hover @dblclick="handleAddProjectClick"
-                >
-                  <template v-slot:title >
-                    <span class="leleo-card-title clock-font">{{formattedTime}}</span>
-                  </template>
-                  <template v-slot:subtitle>
-                    <span style="font-weight: bold;">{{formattedDate}}</span>
-                  </template>
-                  <turntable :color1="configdata.color.turntablecolor1" :color2="configdata.color.turntablecolor2" />
+              <v-card class="ma-3 clock-card" hover @dblclick="handleAddProjectClick">
+                <template v-slot:title >
+                  <span class="leleo-card-title clock-font">{{formattedTime}}</span>
+                </template>
+                <template v-slot:subtitle>
+                  <span style="font-weight: bold;">{{formattedDate}}</span>
+                </template>
+                <turntable :color1="configdata.color.turntablecolor1" :color2="configdata.color.turntablecolor2" />
               </v-card>
             </v-col>
           </v-row>
-          
-          <v-chip class="mt-3 ml-3" prepend-icon="mdi-webhook"  size="large" style="color: var(--leleo-vcard-color);">
-            部署项目
-          </v-chip>
-          <v-container>
+
+          <div class="section-head">
+            <v-chip prepend-icon="mdi-webhook" size="large" class="section-chip">
+              {{ isFiltering ? '搜索结果' : '部署项目' }}
+            </v-chip>
+            <v-chip
+              v-if="isFiltering"
+              size="small"
+              class="ml-2 clear-chip"
+              closable
+              @click:close="clearSearch"
+              @click="clearSearch"
+            >
+              清除筛选
+            </v-chip>
+            <v-spacer></v-spacer>
+            <span class="section-count">{{ displayedCards.length }} 个站点</span>
+          </div>
+
+          <div v-if="recentCards.length && !isFiltering" class="recent-row">
+            <span class="recent-label"><v-icon size="16">mdi-history</v-icon> 最近使用</span>
+            <v-chip
+              v-for="card in recentCards"
+              :key="'recent-' + card.url"
+              size="small"
+              class="recent-chip"
+              @click="openCard(card)"
+            >
+              {{ card.title }}
+            </v-chip>
+          </div>
+
+          <v-container class="cards-container">
             <v-row>
               <v-col
-                v-for="(item,key) in projectcards"
-                :key="key"
+                v-for="entry in displayedCards"
+                :key="entry.item.url + '-' + entry.index"
                 cols="6"
                 md="4"
                 lg="3"
+                xl="2"
                 :style="xs?{'padding': '6px'}:{}"
               >
-                <v-card 
+                <v-card
                   class="project-card"
-                  :class="{'draggable': isAdminMode, 'dragging': draggedIndex === key, 'drag-over': dragOverIndex === key}"
-                  @dblclick="$emit('open-edit-project-dialog', key)"
+                  :class="{'draggable': isAdminMode, 'dragging': draggedIndex === entry.index, 'drag-over': dragOverIndex === entry.index}"
+                  @click="onCardClick(entry.item)"
+                  @dblclick="isAdminMode && $emit('open-edit-project-dialog', entry.index)"
                   :draggable="isAdminMode"
-                  @dragstart="handleDragStart(key, $event)"
+                  @dragstart="handleDragStart(entry.index, $event)"
                   @dragend="handleDragEnd"
-                  @dragover.prevent="handleDragOver(key, $event)"
-                  @dragenter.prevent="handleDragEnter(key)"
-                  @dragleave="handleDragLeave(key)"
-                  @drop.prevent="handleDrop(key, $event)"
+                  @dragover.prevent="handleDragOver(entry.index, $event)"
+                  @dragenter.prevent="handleDragEnter(entry.index)"
+                  @dragleave="handleDragLeave(entry.index)"
+                  @drop.prevent="handleDrop(entry.index, $event)"
                 >
-                  <v-img
-                    aspect-ratio="1.7778"
-                    :src= item.img
-                    cover
-                    :style="{ opacity: 0.8 }"
-                    @error="handleImageError"
-                  >
-                    <template v-slot:placeholder>
-                      <v-row
-                        class="fill-height ma-0"
-                        align="center"
-                        justify="center"
-                      >
-                        <v-progress-circular
-                          indeterminate
-                          color="grey-lighten-5"
-                        ></v-progress-circular>
-                      </v-row>
-                    </template>
-                  </v-img>
-                  <v-card-title :style="xs?{'font-size': '0.9rem','padding': '0.15rem 0.5rem'}:{'font-size': '1.1rem','padding':'0.2rem 0.8rem'}">
-                    {{item.title}}
-                  </v-card-title>
-                  <v-card-subtitle :style="xs?{'font-size': '0.6rem','padding': '0.1rem 0.5rem'}:{'font-size': '0.8rem','padding':'0.15rem 0.6rem'}">
-                    {{ item.subtitle }}
-                  </v-card-subtitle>
+                  <div class="card-cover">
+                    <img
+                      v-if="!brokenImages[entry.index]"
+                      :src="entry.item.img"
+                      :alt="entry.item.title"
+                      loading="lazy"
+                      decoding="async"
+                      @error="brokenImages[entry.index] = true"
+                    />
+                    <div
+                      v-else
+                      class="cover-fallback"
+                      :style="fallbackStyle(entry.item)"
+                      aria-hidden="true"
+                    >{{ fallbackText(entry.item) }}</div>
+                  </div>
 
-                  <v-card-actions :style="xs||sm||md?{'padding': '0','min-height': '0','height':'2.5rem'}:{'min-height': '0','height':'2.8rem'}">
-                    <v-btn :href="item.url"
-                    target="_blank"
-                      :text= "item.go"
+                  <v-card-title class="card-title">{{ entry.item.title }}</v-card-title>
+                  <v-card-subtitle class="card-subtitle">{{ entry.item.subtitle }}</v-card-subtitle>
+
+                  <v-card-actions class="card-actions">
+                    <v-btn
+                      :href="entry.item.url"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      :text="entry.item.go"
+                      class="card-go"
+                      @click.stop
                     ></v-btn>
                     <v-spacer></v-spacer>
                     <v-btn
@@ -128,37 +177,51 @@
                       size="small"
                       color="error"
                       variant="text"
-                      @click.stop="$emit('delete-project', key)"
+                      @click.stop="$emit('delete-project', entry.index)"
                       class="delete-btn"
+                      aria-label="删除站点"
                     >
                       <v-icon size="small">mdi-delete</v-icon>
                     </v-btn>
                     <v-btn
-                      :icon="item.show ? 'mdi-chevron-up' : 'mdi-chevron-down'"
-                      @click="item.show = !item.show;projectcardsShow(key);"
+                      :icon="entry.item.show ? 'mdi-chevron-up' : 'mdi-chevron-down'"
+                      size="small"
+                      variant="text"
+                      class="expand-btn"
+                      aria-label="展开简介"
+                      @click.stop="entry.item.show = !entry.item.show; projectcardsShow(entry.index);"
                     ></v-btn>
                   </v-card-actions>
+
                   <v-expand-transition>
-                    <div v-show="item.show">
+                    <div v-show="entry.item.show">
                       <v-divider></v-divider>
-                      <v-card-text :style="xs?{'font-size': '0.7rem'}:{}">
-                        {{item.text}}
-                      </v-card-text>
+                      <v-card-text class="card-text">{{ entry.item.text }}</v-card-text>
                     </div>
                   </v-expand-transition>
                 </v-card>
               </v-col>
             </v-row>
+
+            <div v-if="displayedCards.length === 0" class="empty-state">
+              <v-icon size="46" class="mb-2">mdi-magnify-close</v-icon>
+              <p>没有找到与「{{ searchQuery }}」相关的站点</p>
+              <v-btn size="small" variant="tonal" class="empty-search-btn" @click="performSearch">
+                用 {{ selectedEngine.title }} 搜索
+              </v-btn>
+            </div>
           </v-container>
-          
-        </div>       
+        </div>
       </div>
-</template> 
+</template>
 
 <script>
 import typewriter from '../components/typewriter.vue';
 import turntable from '../components/turntable.vue';
 import { useDisplay } from 'vuetify'
+
+const STATS_KEY = 'dc-visit-stats';
+const ENGINE_KEY = 'dc-search-engine';
 
 export default {
     components: {
@@ -168,49 +231,158 @@ export default {
 	data() {
 		return {
 			searchQuery: '',
-			selectedEngine: { title: 'Bing', value: 'bing' },
+			selectedEngine: { title: 'Bing', value: 'bing', icon: 'mdi-microsoft-bing' },
       		searchEngines :[
-				{ title: 'Bing', value: 'bing' },
-				{ title: 'Google', value: 'google' },
-				{ title: '百度', value: 'baidu' },
-				{ title: 'Yandex', value: 'yandex' },
-				{ title: 'DuckDuckGo', value: 'duckduckgo' },
+				{ title: 'Bing', value: 'bing', icon: 'mdi-microsoft-bing' },
+				{ title: 'Google', value: 'google', icon: 'mdi-google' },
+				{ title: '百度', value: 'baidu', icon: 'mdi-magnify' },
+				{ title: 'Yandex', value: 'yandex', icon: 'mdi-alpha-y-box' },
+				{ title: 'DuckDuckGo', value: 'duckduckgo', icon: 'mdi-duck' },
 			],
 			draggedIndex: null,
-			dragOverIndex: null
+			dragOverIndex: null,
+			brokenImages: {},
+			visitStats: {},
 		}
 	},
     setup() {
       const { xs,sm,md } = useDisplay();
       return {xs,sm,md};
     },
-	computed: {	
+    computed: {
 		isUrl(){
 			const str = this.searchQuery.trim();
   			return this.isLikelyUrl(str);
+		},
+		isFiltering(){
+			return this.searchQuery.trim().length > 0 && !this.isUrl;
+		},
+		// 过滤后仍带上原始下标，保证编辑/删除/拖拽指向正确的数据
+		displayedCards(){
+			const all = Array.isArray(this.projectcards) ? this.projectcards : [];
+			const entries = all.map((item, index) => ({ item, index }));
+			if (!this.isFiltering) return entries;
+			const q = this.searchQuery.trim().toLowerCase();
+			return entries.filter(({ item }) => {
+				const haystack = [item.title, item.subtitle, item.text, item.url]
+					.filter(Boolean).join(' ').toLowerCase();
+				return haystack.includes(q);
+			});
+		},
+		recentCards(){
+			const all = Array.isArray(this.projectcards) ? this.projectcards : [];
+			return all
+				.filter(item => this.visitStats[item.url])
+				.sort((a, b) => this.visitStats[b.url].last - this.visitStats[a.url].last)
+				.slice(0, 6);
 		}
 	},
+	mounted(){
+		this.loadStats();
+		this.restoreEngine();
+		window.addEventListener('keydown', this.handleGlobalKey);
+	},
+	beforeUnmount(){
+		window.removeEventListener('keydown', this.handleGlobalKey);
+	},
     methods:{
-      projectcardsShow(key){
-        for(let i = 0;i < this.projectcards.length;i++){
-          if(i != key){
-            this.projectcards[i].show = false;
-          }
-        }
-      },
-	  performSearch() {
-		const query = this.searchQuery.trim();
-		if (!query) return;
-
-		if (this.isUrl) {
-			let url = query;
-			// 自动补全协议（如果缺少）
-			if (!/^[a-z]+:\/\//i.test(url)) {
-				url = 'http://' + url; // 默认用http
+		projectcardsShow(key){
+			for(let i = 0;i < this.projectcards.length;i++){
+				if(i != key){
+					this.projectcards[i].show = false;
+				}
 			}
-			
-			window.open(url, '_blank');
-		} else {
+		},
+		loadStats(){
+			try {
+				this.visitStats = JSON.parse(localStorage.getItem(STATS_KEY) || '{}') || {};
+			} catch (e) {
+				this.visitStats = {};
+			}
+		},
+		recordVisit(url){
+			if (!url) return;
+			try {
+				const stats = this.visitStats;
+				const entry = stats[url] || { count: 0 };
+				entry.count += 1;
+				entry.last = Date.now();
+				stats[url] = entry;
+				localStorage.setItem(STATS_KEY, JSON.stringify(stats));
+				this.visitStats = { ...stats };
+			} catch (e) { /* 隐私模式下忽略 */ }
+		},
+		openCard(item){
+			if (!item || !item.url) return;
+			this.recordVisit(item.url);
+			window.open(item.url, '_blank', 'noopener');
+		},
+		onCardClick(item){
+			// 管理员模式下单击留给拖拽/双击编辑，避免误触
+			if (this.isAdminMode) return;
+			this.openCard(item);
+		},
+		restoreEngine(){
+			try {
+				const saved = localStorage.getItem(ENGINE_KEY);
+				const found = this.searchEngines.find(e => e.value === saved);
+				if (found) this.selectedEngine = found;
+			} catch (e) { /* ignore */ }
+		},
+		selectEngine(engine){
+			this.selectedEngine = engine;
+			try { localStorage.setItem(ENGINE_KEY, engine.value); } catch (e) { /* ignore */ }
+			if (this.searchQuery.trim() && !this.isUrl) this.performSearch();
+		},
+		clearSearch(){
+			this.searchQuery = '';
+		},
+		focusSearch(){
+			const el = this.$refs.searchInput;
+			if (el && el.focus) el.focus();
+		},
+		handleGlobalKey(event){
+			const tag = (event.target && event.target.tagName || '').toLowerCase();
+			const typing = tag === 'input' || tag === 'textarea' || (event.target && event.target.isContentEditable);
+			if ((event.key === '/' && !typing) || ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k')) {
+				event.preventDefault();
+				this.focusSearch();
+			}
+		},
+		onEnter(event){
+			if (event.ctrlKey || event.metaKey) {
+				this.performSearch();
+				return;
+			}
+			const query = this.searchQuery.trim();
+			if (!query) return;
+			if (this.isUrl) {
+				this.openUrl(query);
+				return;
+			}
+			if (this.displayedCards.length > 0) {
+				this.openCard(this.displayedCards[0].item);
+				return;
+			}
+			this.performSearch();
+		},
+		openUrl(rawUrl){
+			let url = rawUrl;
+			if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(url)) {
+				url = 'https://' + url;
+			}
+			window.open(url, '_blank', 'noopener');
+		},
+		performSearch() {
+			const query = this.searchQuery.trim();
+			if (!query) {
+				this.focusSearch();
+				return;
+			}
+			if (this.isUrl) {
+				this.openUrl(query);
+				return;
+			}
 			const engineUrls = {
 				google: `https://www.google.com/search?q=${encodeURIComponent(query)}`,
 				bing: `https://www.bing.com/search?q=${encodeURIComponent(query)}`,
@@ -218,27 +390,39 @@ export default {
 				yandex: `https://yandex.com/search/?text=${encodeURIComponent(query)}`,
 				duckduckgo: `https://duckduckgo.com/?q=${encodeURIComponent(query)}`
 			};
-			window.open(engineUrls[this.selectedEngine.value], '_blank');
-		}
-	  },
-	  isLikelyUrl(input) {
-		// 移除首尾空格
-		const str = input.trim();
-		
-		// 情况1：明确包含协议头（http/https/ftp等）
-		if (/^(https?|ftp):\/\//i.test(str)) return true;
-		
-		// 情况2：符合域名格式（支持国际化域名）
-		const domainPattern = /^([a-z0-9-]+\.)+[a-z]{2,}(\/.*)?$/i;
-		
-		// 情况3：localhost或IP地址
-		const localPattern = /^(localhost|\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})(:\d+)?(\/.*)?$/i;
-		
-		
-		return (
-			domainPattern.test(str) || 
-			localPattern.test(str)
-		);
+			window.open(engineUrls[this.selectedEngine.value], '_blank', 'noopener');
+		},
+		isLikelyUrl(input) {
+			const str = (input || '').trim();
+			if (!str || /\s/.test(str)) return false;
+
+			// 情况1：明确包含协议头（http/https/ftp等）
+			if (/^(https?|ftp):\/\//i.test(str)) return true;
+
+			// 情况2：符合域名格式（支持国际化域名）
+			const domainPattern = /^([a-z0-9-]+\.)+[a-z]{2,}(:\d+)?(\/.*)?$/i;
+
+			// 情况3：localhost或IP地址
+			const localPattern = /^(localhost|\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})(:\d+)?(\/.*)?$/i;
+
+			return domainPattern.test(str) || localPattern.test(str);
+		},
+		fallbackText(item){
+			const url = item && item.url ? item.url : '';
+			try {
+				const host = new URL(url).hostname.replace(/^www\./, '');
+				return (host[0] || '?').toUpperCase();
+			} catch (e) {
+				return (item && item.title ? item.title[0] : '?').toUpperCase();
+			}
+		},
+		fallbackStyle(item){
+			const seed = (item && (item.url || item.title)) || '';
+			let hash = 0;
+			for (let i = 0; i < seed.length; i++) hash = (hash * 31 + seed.charCodeAt(i)) % 360;
+			return {
+				background: `linear-gradient(135deg, hsl(${hash} 58% 42%), hsl(${(hash + 48) % 360} 62% 28%))`
+			};
 		},
       handleAddProjectClick() {
         if (this.isAdminMode) {
@@ -259,13 +443,6 @@ export default {
           this.$emit('open-typewriter-edit-dialog');
         } else {
           this.$emit('show-admin-mode-required');
-        }
-      },
-      handleImageError(event) {
-        // 图片加载失败时的处理
-        console.warn('图片加载失败:', event.target.src);
-        if (event.target.tagName === 'IMG') {
-          event.target.style.display = 'none';
         }
       },
       handleDragStart(index, event) {
@@ -324,17 +501,242 @@ export default {
 <style scoped>
 @import url(/css/app.less);
 @import url(/css/mobile.less);
-.glass-list {
-	background: transparent !important;
-	backdrop-filter: blur(var(--leleo-blur));
-	border-radius: 5%;
-	color: var(--leleo-vcard-color);
-	overflow: hidden;
+
+.nav-right {
+	padding: 0 0.6rem 3rem 0.6rem;
 }
+
+/* ---------- 搜索栏 ---------- */
+.search-card {
+	padding: 4px 10px 2px 10px;
+	border-radius: 20px !important;
+	box-shadow: 0 6px 24px rgba(0, 0, 0, 0.16);
+}
+
+.search-bar {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.engine-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	border: none;
+	background: transparent;
+	color: var(--leleo-vcard-color);
+	font-size: 0.85rem;
+	font-weight: 600;
+	padding: 8px 10px;
+	border-radius: 12px;
+	cursor: pointer;
+	white-space: nowrap;
+	transition: background 0.2s ease;
+	&:hover {
+		background: rgba(255, 255, 255, 0.14);
+	}
+}
+
+.search-input {
+	flex: 1;
+	min-width: 0;
+	background: transparent;
+	border: none;
+	outline: none;
+	color: var(--leleo-vcard-color);
+	font-size: 1rem;
+	padding: 10px 4px;
+	font-family: inherit;
+	&::placeholder {
+		color: var(--leleo-vcard-color);
+		opacity: 0.55;
+	}
+}
+
+.search-go {
+	border: none;
+	background: rgba(255, 255, 255, 0.16);
+	color: var(--leleo-vcard-color);
+	width: 38px;
+	height: 38px;
+	flex: 0 0 38px;
+	border-radius: 50%;
+	display: grid;
+	place-items: center;
+	cursor: pointer;
+	transition: transform 0.2s ease, background 0.2s ease;
+	&:hover {
+		background: rgba(255, 255, 255, 0.3);
+		transform: scale(1.06);
+	}
+}
+
+.search-hint {
+	font-size: 0.7rem;
+	opacity: 0.62;
+	padding: 2px 8px 4px 8px;
+	line-height: 1.4;
+}
+
+.typewriter-box {
+	min-height: 150px;
+	cursor: pointer;
+}
+
+/* ---------- 分区标题 ---------- */
+.section-head {
+	display: flex;
+	align-items: center;
+	margin: 0.4rem 0.5rem 0.2rem 0.5rem;
+	gap: 4px;
+}
+.section-count {
+	font-size: 0.75rem;
+	opacity: 0.6;
+	margin-right: 0.6rem;
+}
+
+/* ---------- 最近使用 ---------- */
+.recent-row {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 0.15rem 0.6rem 0.35rem 0.6rem;
+}
+.recent-label {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	font-size: 0.75rem;
+	opacity: 0.62;
+	margin-right: 2px;
+}
+.recent-chip {
+	transition: transform 0.18s ease;
+	&:hover {
+		transform: translateY(-2px);
+	}
+}
+
+/* ---------- 卡片 ---------- */
+.cards-container {
+	padding: 0 0.35rem;
+}
+
+.project-card {
+	transition: transform 0.25s ease, box-shadow 0.25s ease;
+	user-select: none;
+	overflow: hidden;
+	cursor: pointer;
+	&:hover {
+		transform: translateY(-4px);
+		box-shadow: 0 12px 26px rgba(0, 0, 0, 0.3);
+	}
+}
+
+.card-cover {
+	position: relative;
+	aspect-ratio: 16 / 9;
+	overflow: hidden;
+	background: rgba(0, 0, 0, 0.25);
+	img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		display: block;
+		opacity: 0.86;
+		transition: transform 0.45s ease, opacity 0.3s ease;
+	}
+}
+.project-card:hover .card-cover img {
+	transform: scale(1.06);
+	opacity: 1;
+}
+
+.cover-fallback {
+	width: 100%;
+	height: 100%;
+	display: grid;
+	place-items: center;
+	font-size: 2rem;
+	font-weight: 800;
+	color: #fff;
+	letter-spacing: 2px;
+	text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.card-title {
+	font-size: 1rem !important;
+	line-height: 1.3 !important;
+	padding: 0.45rem 0.75rem 0.1rem !important;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.card-subtitle {
+	font-size: 0.75rem !important;
+	line-height: 1.35 !important;
+	padding: 0 0.75rem 0.2rem !important;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	opacity: 0.72;
+}
+
+.card-actions {
+	padding: 0 0.25rem 0.15rem 0.35rem !important;
+	min-height: 0 !important;
+	height: 2.6rem;
+}
+
+.card-go {
+	font-size: 0.8rem !important;
+	padding: 0 0.55rem !important;
+	min-width: 0 !important;
+	text-transform: none !important;
+}
+
+.card-text {
+	font-size: 0.78rem;
+	line-height: 1.5;
+	white-space: pre-wrap;
+	word-break: break-word;
+}
+
+/* ---------- 空状态 ---------- */
+.empty-state {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+	padding: 3rem 1rem;
+	opacity: 0.75;
+	p {
+		margin: 0 0 0.9rem;
+		font-size: 0.9rem;
+	}
+}
+
+/* ---------- 拖拽 ---------- */
+.project-card.draggable {
+	cursor: move;
+}
+.project-card.dragging {
+	opacity: 0.5;
+	transform: scale(0.96);
+}
+.project-card.drag-over {
+	transform: scale(1.03);
+	border: 2px dashed var(--leleo-vcard-color);
+	box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+}
+
 .delete-btn {
-	transition: all 0.2s ease;
 	opacity: 0.7;
-	
 	&:hover {
 		opacity: 1;
 		transform: scale(1.1);
@@ -342,28 +744,39 @@ export default {
 	}
 }
 
-.project-card {
-	transition: all 0.3s ease;
-	user-select: none;
+.glass-list {
+	background: transparent !important;
+	backdrop-filter: blur(var(--leleo-blur));
+	border-radius: 14px;
+	color: var(--leleo-vcard-color);
+	overflow: hidden;
 }
 
-.project-card.draggable {
-	cursor: move;
+@media (max-width: 960px) {
+	.nav-right {
+		padding: 0 0.2rem 5.5rem 0.2rem;
+	}
+	.typewriter-box {
+		min-height: 96px;
+	}
+	.card-title {
+		font-size: 0.9rem !important;
+	}
+	.section-count {
+		display: none;
+	}
 }
 
-.project-card.draggable:hover {
-	transform: translateY(-2px);
-	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-}
-
-.project-card.dragging {
-	opacity: 0.5;
-	transform: scale(0.95);
-}
-
-.project-card.drag-over {
-	transform: scale(1.05);
-	border: 2px dashed var(--leleo-vcard-color);
-	box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+@media (max-width: 600px) {
+	.search-hint {
+		display: none;
+	}
+	.engine-btn {
+		font-size: 0.78rem;
+		padding: 6px;
+	}
+	.search-card {
+		padding: 2px 8px;
+	}
 }
 </style>

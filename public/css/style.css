@@ -20,23 +20,44 @@
     */
 }
 
-/* 设置滚动条样式 */
+body {
+	background-color: #282c34;
+}
+
+/* 滚动条：保留细窄的可见指示，避免用户不知道页面还能往下滚 */
 ::-webkit-scrollbar {
-    width: 0px;
+    width: 8px;
+    height: 8px;
 }
 
 ::-webkit-scrollbar-thumb {
-    background-color: var(--main_text_color, #000000);
+    background-color: rgba(255, 255, 255, 0.28);
     border-radius: 8px;
-    height: 20%;
+    min-height: 40px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(255, 255, 255, 0.45);
 }
 
 ::-webkit-scrollbar-track {
-    background-color: var(--main_bg_color, linear-gradient(50deg, #a2d0ff, #ffffff));
+    background-color: transparent;
 }
 
-body {
-	background-color: #282c34;
+* {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.28) transparent;
+}
+
+/* 键盘无障碍：只在键盘操作时显示焦点框 */
+:focus-visible {
+    outline: 2px solid var(--leleo-vcard-color);
+    outline-offset: 3px;
+    border-radius: 6px;
+}
+
+::selection {
+    background: rgba(255, 255, 255, 0.35);
 }
 
 .v-selection-control-group{
@@ -47,4 +68,13 @@ body {
 }
 .v-card-item{
     padding: 0.2rem 1rem!important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 }

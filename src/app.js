@@ -46,6 +46,9 @@ export default {
       confirmPassword: '',
       passwordChangeError: '',
       saveSuccessDialog: false,
+      saveMessage: '',
+      saveMessageType: 'success',
+      clockTimer: null,
       tagsDialog: false,
       editingTags: [],
       newTag: '',
@@ -73,6 +76,7 @@ export default {
       },
       personalizedtags: null,
       videosrc: '',
+      videosrcType: 'video/mp4',
       ismusicplayer: false,
       isPlaying:false,
       playlistIndex: 0,
@@ -142,31 +146,32 @@ export default {
     this.dataConsole();
     this.setMeta(this.configdata.metaData.title,this.configdata.metaData.description,this.configdata.metaData.keywords,this.configdata.metaData.icon);
     
-    imageurl = this.setMainProperty(imageurl);
+    imageurl = this.setMainProperty();
 
-    //异步等待背景壁纸包括视频壁纸加载完成后再显示页面
+    // 只预加载首屏需要的图片（头像 + 前 8 张卡片），其余交给浏览器懒加载，
+    // 避免首屏被几十张封面图拖慢（原来的做法最多会卡 5 秒的白屏）
     const loadImage = () => {
         const imageUrls = [
-          config.avatar,
-          ...config.projectcards.map(item => item.img)
-        ];
+          this.configdata.avatar,
+          ...(this.projectcards || []).slice(0, 8).map(item => item.img)
+        ].filter(Boolean);
         return new Promise((resolve) => {
           const imagePromises = imageUrls.map((url) => {
-            return new Promise((resolve) => {
+            return new Promise((resolveImage) => {
                 const imgs = new Image();
                 imgs.src = url;
-                imgs.onload = () => resolve();
-                imgs.onerror = () => resolve();  // 图片加载失败也不阻塞页面
+                imgs.onload = () => resolveImage();
+                imgs.onerror = () => resolveImage();  // 图片加载失败也不阻塞页面
             });
           })
 
-          // 设置超时机制：5秒（中国网络可能较慢）
-          const timeoutPromise = new Promise((resolve) => {
+          // 设置超时机制：3 秒
+          const timeoutPromise = new Promise((resolveTimeout) => {
             setTimeout(() => {
-              resolve();
-            }, 5000);
+              resolveTimeout();
+            }, 3000);
           });
-          
+
           // 等待所有图片加载完成或超时
           Promise.race([Promise.all(imagePromises), timeoutPromise])
             .then(()=>{
@@ -179,7 +184,6 @@ export default {
                 const video = this.$refs.VdPlayer;
                 if(video) {
                   video.onloadedmetadata = () => {
-                    setTimeout(() => {}, "200");
                     resolve();
                   };
                   video.onerror = () => {resolve()};
@@ -200,15 +204,15 @@ export default {
         this.formattedDate =  this.getFormattedDate(new Date());
         setTimeout(() => {
           this.isloading = false;
-        }, "500");          
+        }, "300");          
       }).catch((err) => {
         console.error('壁纸加载失败:', err);
         setTimeout(() => {
           this.isloading = false;
         }, "100");  
       });
- 
-      setInterval(() => {
+
+      this.clockTimer = setInterval(() => {
         this.formattedTime =  this.getFormattedTime(new Date()) ;
       }, 1000);
 
@@ -220,13 +224,19 @@ export default {
       }
   },
 
-  beforeDestroy() {     //在组件销毁前移除事件监听器，防止内存泄漏。
-    this.$refs.audioPlayer.removeEventListener('ended',  this.nextTrack);
+  beforeUnmount() {     //在组件销毁前移除事件监听器，防止内存泄漏。
+    if (this.clockTimer) {
+      clearInterval(this.clockTimer);
+      this.clockTimer = null;
+    }
+    if (this.$refs.audioPlayer) {
+      this.$refs.audioPlayer.removeEventListener('ended', this.nextTrack);
+    }
   },
 
   watch:{
     isClearScreen(val){
-      if(!this.videosrc){
+      if(!this.videosrc || !this.$refs.VdPlayer){
         return
       }
       if(val){
@@ -253,7 +263,7 @@ export default {
 
   computed: {
     currentSong() {
-      return this.musicinfo[this.playlistIndex];
+      return (this.musicinfo || [])[this.playlistIndex] || null;
     },
     audioPlayer() {
       return this.$refs.audioPlayer;
@@ -263,62 +273,37 @@ export default {
   methods: {
     getCookie,setMeta,getFormattedTime,getFormattedDate,dataConsole,
 
-    setMainProperty(imageurl){
+    setMainProperty(){
       const root = document.documentElement;
       let leleodata = this.getCookie("leleodata");
-      if(leleodata){
-        root.style.setProperty('--leleo-welcomtitle-color', `${leleodata.color.welcometitlecolor}`);
-        root.style.setProperty('--leleo-vcard-color', `${leleodata.color.themecolor}`);
-        root.style.setProperty('--leleo-brightness', `${leleodata.brightness}%`);
-        root.style.setProperty('--leleo-blur', `${leleodata.blur}px`); 
-      }else{
-        root.style.setProperty('--leleo-welcomtitle-color', `${this.configdata.color.welcometitlecolor}`);
-        root.style.setProperty('--leleo-vcard-color', `${this.configdata.color.themecolor}`);  
-        root.style.setProperty('--leleo-brightness', `${this.configdata.brightness}%`);  
-        root.style.setProperty('--leleo-blur', `${this.configdata.blur}px`);
-      }
-  
+      // cookie 里的个性化设置优先于 config.js
+      const current = leleodata || this.configdata;
+      root.style.setProperty('--leleo-welcomtitle-color', `${current.color.welcometitlecolor}`);
+      root.style.setProperty('--leleo-vcard-color', `${current.color.themecolor}`);
+      root.style.setProperty('--leleo-brightness', `${current.brightness}%`);
+      root.style.setProperty('--leleo-blur', `${current.blur}px`);
+
       let leleodatabackground = this.getCookie("leleodatabackground");
-      const { xs } = useDisplay();
-      if(leleodatabackground){
-        if(xs.value){
-          if(leleodatabackground.mobile.type == "pic"){
-            root.style.setProperty('--leleo-background-image-url', `url('${leleodatabackground.mobile.datainfo.url}')`);
-            imageurl = leleodatabackground.mobile.datainfo.url;
-            return imageurl;
-          }else{
-            this.videosrc = leleodatabackground.mobile.datainfo.url;
-          }
-        }else{
-          if(leleodatabackground.pc.type == "pic"){
-            root.style.setProperty('--leleo-background-image-url', `url('${leleodatabackground.pc.datainfo.url}')`);
-            imageurl = leleodatabackground.pc.datainfo.url;
-            return imageurl;
-          }else{
-            this.videosrc = leleodatabackground.pc.datainfo.url;
-          }
-        }
-          
-      }else{
-        if(xs.value){
-          if(this.configdata.background.mobile.type == "pic"){
-            root.style.setProperty('--leleo-background-image-url', `url('${this.configdata.background.mobile.datainfo.url}')`);
-            imageurl = this.configdata.background.mobile.datainfo.url;
-            return imageurl;
-          }else{
-            this.videosrc = this.configdata.background.mobile.datainfo.url;
-          }
-        }else{
-          if(this.configdata.background.pc.type == "pic"){
-            root.style.setProperty('--leleo-background-image-url', `url('${this.configdata.background.pc.datainfo.url}')`);
-            imageurl = this.configdata.background.pc.datainfo.url;
-            return imageurl;
-          }else{
-            this.videosrc = this.configdata.background.pc.datainfo.url;
-          }
-          
-        }
+      const isXs = this.$vuetify ? this.$vuetify.display.xs : window.innerWidth < 600;
+      const savedBackground = leleodatabackground && (isXs ? leleodatabackground.mobile : leleodatabackground.pc)
+        ? leleodatabackground
+        : this.configdata.background;
+      const target = isXs ? savedBackground.mobile : savedBackground.pc;
+      if (!target || !target.datainfo) return '';
+
+      if (target.type == "pic") {
+        root.style.setProperty('--leleo-background-image-url', `url('${target.datainfo.url}')`);
+        return target.datainfo.url;
       }
+
+      this.setVideoSource(target.datainfo.url);
+      return '';
+    },
+
+    // 根据扩展名给 <source> 正确的 MIME，否则 webm 壁纸在部分浏览器里无法播放
+    setVideoSource(url){
+      this.videosrc = url || '';
+      this.videosrcType = /\.webm(\?|#|$)/i.test(url || '') ? 'video/webm' : 'video/mp4';
     },
 
     projectcardsShow(key){
@@ -350,6 +335,7 @@ export default {
         this.musicinfoLoading = false;
       } catch (error) {
         console.error('请求失败:', error);
+        this.musicinfo = [];
         this.musicinfoLoading = false;
       }
       
@@ -359,35 +345,46 @@ export default {
     },
 
     setupAudioListener() {
-      this.$refs.audioPlayer.addEventListener('ended', this.nextTrack);
+      if (this.$refs.audioPlayer) {
+        this.$refs.audioPlayer.addEventListener('ended', this.nextTrack);
+      }
     },
 
     togglePlay() {
-      if (!this.isPlaying) {
-        this.audioPlayer.play();
-        this.isVdMuted = true;
-      } else {
-        this.audioPlayer.pause();
-        this.isVdMuted = false;
+      const audio = this.audioPlayer;
+      if (!audio || !this.currentSong) {
+        this.notify('音乐暂不可用，请检查网络或音乐接口', 'info');
+        return;
       }
-      this.isPlaying = !this.musicinfoLoading && !this.isPlaying;
+      if (this.isPlaying) {
+        audio.pause();
+        this.isPlaying = false;
+      } else {
+        const playPromise = audio.play();
+        if (playPromise && playPromise.catch) playPromise.catch(() => {});
+        this.isPlaying = true;
+      }
     },
     previousTrack() {
+      if (!this.musicinfo || this.musicinfo.length === 0) return;
       this.playlistIndex = this.playlistIndex > 0 ? this.playlistIndex - 1 : this.musicinfo.length - 1;
       this.updateAudio();
     },
     nextTrack() {
+      if (!this.musicinfo || this.musicinfo.length === 0) return;
       this.playlistIndex = this.playlistIndex < this.musicinfo.length - 1 ? this.playlistIndex + 1 : 0;
       this.updateAudio();
     },
     updateAudio() {
+      if (!this.currentSong || !this.audioPlayer) return;
       this.audioPlayer.src = this.currentSong.url;
-      this.$refs.audiotitle.innerText = this.currentSong.title;
-      this.$refs.audioauthor.innerText = this.currentSong.author;
+      if (this.$refs.audiotitle) this.$refs.audiotitle.innerText = this.currentSong.title;
+      if (this.$refs.audioauthor) this.$refs.audioauthor.innerText = this.currentSong.author;
       // 保持音量设置
       this.audioPlayer.volume = this.volume / 100;
       this.isPlaying = true;
-      this.audioPlayer.play();
+      const playPromise = this.audioPlayer.play();
+      if (playPromise && playPromise.catch) playPromise.catch(() => {});
     },
     updateCurrentIndex(index) {
       this.playlistIndex = index;
@@ -510,7 +507,7 @@ export default {
       this.configdata.tags = this.personalizedtags;
       console.log('Tags saved successfully', { personalizedtags: this.personalizedtags, configdata: this.configdata.tags });
       this.closeTagsDialog();
-      this.showSaveSuccessDialog();
+      this.showSaveSuccessDialog('标签已更新，提交到 GitHub 后永久生效');
     },
     openAdminPasswordDialog() {
       // 如果已经是管理员模式，打开退出确认对话框
@@ -682,7 +679,7 @@ export default {
 
       console.log('Project saved successfully', { projectcards: this.projectcards, configdata: this.configdata.projectcards });
       this.closeAddProjectDialog();
-      this.showSaveSuccessDialog();
+      this.showSaveSuccessDialog('站点已保存，提交到 GitHub 后永久生效');
     },
     handleDeleteProject(index) {
       if (!this.isAdminMode) {
@@ -865,9 +862,14 @@ export default {
       this.configdata.adminPassword = this.newPassword.trim();
       this.passwordChangeError = '';
       this.closeChangePasswordDialog();
-      this.showSaveSuccessDialog();
+      this.showSaveSuccessDialog('管理员密码已修改，提交到 GitHub 后永久生效');
     },
-    showSaveSuccessDialog() {
+    showSaveSuccessDialog(message) {
+      this.notify(message || '已保存到当前页面，别忘了用「提交到 GitHub」永久保存', 'success');
+    },
+    notify(message, type = 'success') {
+      this.saveMessage = message;
+      this.saveMessageType = type;
       this.saveSuccessDialog = true;
     },
     closeSaveSuccessDialog() {
@@ -914,7 +916,7 @@ export default {
       document.title = this.newSiteTitle.trim();
 
       this.closeAvatarEditDialog();
-      this.showSaveSuccessDialog();
+      this.showSaveSuccessDialog('标题已更新，提交到 GitHub 后永久生效');
     },
     openTypewriterEditDialog() {
       if (!this.isAdminMode) {
@@ -961,7 +963,7 @@ export default {
       this.configdata.typeWriterStrings = JSON.parse(JSON.stringify(this.editingTypewriterStrings));
 
       this.closeTypewriterEditDialog();
-      this.showSaveSuccessDialog();
+      this.showSaveSuccessDialog('打字机文案已更新，提交到 GitHub 后永久生效');
       
     },
     handleImageError(event) {
@@ -1014,7 +1016,7 @@ export default {
       this.configdata.icp.url = this.icpUrl;
 
       this.closeIcpEditDialog();
-      this.showSaveSuccessDialog();
+      this.showSaveSuccessDialog('备案信息已更新，提交到 GitHub 后永久生效');
     },
   }
 };

@@ -7,9 +7,9 @@
       </div>
     </transition>
 
-    <video autoplay loop muted class="video-bg" id="bg-video" ref="VdPlayer"
+    <video v-if="videosrc" autoplay loop muted playsinline class="video-bg" id="bg-video" ref="VdPlayer"
     :style="xs?{height: '100%',width: '100%',top: '0',left:'0'}:(sm?{height: '98%',width: '98%',top: '1%',left:' 1%','border-radius': '16px'}:{height: '96.6%',width: '99%',top: '1.7%',left:' 0.5%','border-radius': '16px',})">
-        <source :src=videosrc type="video/mp4">
+        <source :src="videosrc" :type="videosrcType">
     </video>
 
     <div class="floating-switch-container">
@@ -153,8 +153,9 @@
                             @dblclick="openIcpEditDialog"
                             ></v-fab>
                         </template>
-                        <v-btn variant="tonal" class="setbtn" key="1" icon="mdi-key-chain" @click="dialog1 = true" size="31" color="var(--leleo-vcard-color)"></v-btn>
-                        <v-btn variant="tonal" class="setbtn" key="2" icon="mdi-information" @click="dialog2 = true" size="31" color="var(--leleo-vcard-color)"></v-btn>
+                        <v-btn variant="tonal" class="setbtn" key="1" icon="mdi-key-chain" @click="dialog1 = true" size="31" color="var(--leleo-vcard-color)" title="外观 / 背景 / 音乐设置"></v-btn>
+                        <v-btn variant="tonal" class="setbtn" key="2" icon="mdi-information" @click="dialog2 = true" size="31" color="var(--leleo-vcard-color)" title="关于本站"></v-btn>
+                        <v-btn v-if="isAdminMode" variant="tonal" class="setbtn" key="6" icon="mdi-logout" @click="showExitAdminDialog = true" size="31" color="var(--leleo-vcard-color)" title="退出管理员模式"></v-btn>
                         <v-btn v-if="isAdminMode" variant="tonal" class="setbtn" key="5" icon="mdi-lock-reset" @click="openChangePasswordDialog" size="31" color="var(--leleo-vcard-color)"></v-btn>
                         <v-btn v-if="isAdminMode" variant="tonal" class="setbtn" key="4" icon="mdi-github" @click="openGitHubCommitDialog" size="31" color="var(--leleo-vcard-color)"></v-btn>
                         <v-btn variant="tonal" class="setbtn" key="3" icon="$error" size="31" color="var(--leleo-vcard-color)"></v-btn>
@@ -1288,6 +1289,20 @@
         </v-card-actions>
       </v-card>
     </v-dialog>
+
+    <!-- 操作结果提示（保存成功等） -->
+    <v-snackbar
+      v-model="saveSuccessDialog"
+      :timeout="2600"
+      rounded="pill"
+      location="bottom"
+      class="save-snackbar"
+    >
+      <div class="d-flex align-center">
+        <v-icon class="mr-2" size="20" :color="saveMessageType === 'success' ? 'success' : 'info'">{{ saveMessageType === 'success' ? 'mdi-check-circle-outline' : 'mdi-information-outline' }}</v-icon>
+        <span>{{ saveMessage }}</span>
+      </div>
+    </v-snackbar>
   </v-app>
 </template>
 

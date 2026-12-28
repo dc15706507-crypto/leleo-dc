@@ -1,8 +1,8 @@
 const config = {
 	"metaData": {
 		"title": "哆翅的个人主页🎉",
-		"description": "欢迎来到dc的奇妙世界！",
-		"keywords": "dc,个人主页,个人网站",
+		"description": "欢迎来到哆翅（dc）的个人主页：常用站点导航、项目收藏、壁纸与音乐，一站式个人上网入口。",
+		"keywords": "dc,哆翅,个人主页,个人网站,导航页,网址导航",
 		"icon": "/img/icon.png"
 	},
 	"avatar": "/img/avatar-new.jpg",

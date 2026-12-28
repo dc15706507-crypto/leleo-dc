@@ -1,6 +1,9 @@
 /* 移动端和小屏幕设备样式 */
 @media (max-width: 960px){
     .leleo-left{
+        height: auto !important;
+        padding: 0.5rem 0 0.25rem !important;
+        justify-content: flex-start !important;
         &-avatar{
             .musicplayer-text{
                 font-size: 10px!important;
@@ -15,6 +18,10 @@
                 z-index: 99999;
             }
         }
+    }
+    /* 手机上技能雷达图信息量过低，隐藏以让搜索和站点更靠前 */
+    .leleo-left-chart{
+        display: none !important;
     }
 }
 
