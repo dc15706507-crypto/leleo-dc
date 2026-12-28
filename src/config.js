@@ -15,7 +15,7 @@ const config = {
 	},
 	"brightness": 85,
 	"blur": 5,
-	"adminPassword": "6634",
+	"adminPasswordHash": "b138c0b35a91131122875f960be18c9873bd9bd0034ba7847caa364b91462473",
 	"tags": [
 		"乐观开朗",
 		"温柔体贴",

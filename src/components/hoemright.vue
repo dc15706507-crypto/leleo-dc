@@ -47,6 +47,8 @@
                     :placeholder="isFiltering ? '继续输入以筛选站点…' : '搜索站点 / 输入网址 / 按 / 聚焦'"
                     aria-label="搜索站点或网页"
                     @keydown.enter="onEnter"
+                    @keydown.down.prevent="moveActive(1)"
+                    @keydown.up.prevent="moveActive(-1)"
                     @keydown.esc.prevent="clearSearch"
                   />
 
@@ -62,7 +64,7 @@
                 </div>
                 <div class="search-hint">
                   <template v-if="isFiltering">
-                    匹配到 {{ displayedCards.length }} 个站点 · Enter 打开第一个 · Ctrl+Enter 网页搜索
+                    匹配到 {{ searchMatches.length }} 个站点 · ↑↓ 选择 · Enter 打开 · Ctrl+Enter 网页搜索
                   </template>
                   <template v-else>
                     Enter 搜索 · Ctrl/⌘ + K 聚焦 · 粘贴网址可直接打开
@@ -88,7 +90,7 @@
 
           <div class="section-head">
             <v-chip prepend-icon="mdi-webhook" size="large" class="section-chip">
-              {{ isFiltering ? '搜索结果' : '部署项目' }}
+              {{ isFiltering ? '搜索结果' : (showFavoritesOnly ? '我的收藏' : '部署项目') }}
             </v-chip>
             <v-chip
               v-if="isFiltering"
@@ -99,6 +101,15 @@
               @click="clearSearch"
             >
               清除筛选
+            </v-chip>
+            <v-chip
+              size="small"
+              class="ml-2 fav-filter-chip"
+              :class="{ 'fav-filter-active': showFavoritesOnly }"
+              :prepend-icon="showFavoritesOnly ? 'mdi-star' : 'mdi-star-outline'"
+              @click="toggleFavoritesOnly"
+            >
+              收藏 {{ favoriteCount }}
             </v-chip>
             <v-spacer></v-spacer>
             <span class="section-count">{{ displayedCards.length }} 个站点</span>
@@ -120,7 +131,7 @@
           <v-container class="cards-container">
             <v-row>
               <v-col
-                v-for="entry in displayedCards"
+                v-for="(entry, i) in displayedCards"
                 :key="entry.item.url + '-' + entry.index"
                 cols="6"
                 md="4"
@@ -130,7 +141,7 @@
               >
                 <v-card
                   class="project-card"
-                  :class="{'draggable': isAdminMode, 'dragging': draggedIndex === entry.index, 'drag-over': dragOverIndex === entry.index}"
+                  :class="{'draggable': isAdminMode, 'dragging': draggedIndex === entry.index, 'drag-over': dragOverIndex === entry.index, 'active': activeIndex === i}"
                   role="link"
                   tabindex="0"
                   :aria-label="entry.item.title + '：' + (entry.item.subtitle || '')"
@@ -160,10 +171,32 @@
                       :style="fallbackStyle(entry.item)"
                       aria-hidden="true"
                     >{{ fallbackText(entry.item) }}</div>
+
+                    <button
+                      type="button"
+                      class="fav-btn"
+                      :class="{ 'is-fav': isFavorite(entry.item.url) }"
+                      :title="isFavorite(entry.item.url) ? '取消收藏' : '收藏到常用'"
+                      :aria-label="isFavorite(entry.item.url) ? '取消收藏' : '收藏到常用'"
+                      :aria-pressed="isFavorite(entry.item.url)"
+                      @click.stop="toggleFavorite(entry.item)"
+                    >
+                      <v-icon :icon="isFavorite(entry.item.url) ? 'mdi-star' : 'mdi-star-outline'" size="20"></v-icon>
+                    </button>
                   </div>
 
-                  <v-card-title class="card-title">{{ entry.item.title }}</v-card-title>
-                  <v-card-subtitle class="card-subtitle">{{ entry.item.subtitle }}</v-card-subtitle>
+                  <v-card-title class="card-title">
+                    <template v-for="(part, pi) in highlightParts(entry.item.title)" :key="'t' + pi">
+                      <mark v-if="part.hit" class="search-mark">{{ part.text }}</mark>
+                      <span v-else>{{ part.text }}</span>
+                    </template>
+                  </v-card-title>
+                  <v-card-subtitle class="card-subtitle">
+                    <template v-for="(part, pi) in highlightParts(entry.item.subtitle)" :key="'s' + pi">
+                      <mark v-if="part.hit" class="search-mark">{{ part.text }}</mark>
+                      <span v-else>{{ part.text }}</span>
+                    </template>
+                  </v-card-subtitle>
 
                   <v-card-actions class="card-actions">
                     <v-btn
@@ -208,11 +241,20 @@
             </v-row>
 
             <div v-if="displayedCards.length === 0" class="empty-state">
-              <v-icon size="46" class="mb-2">mdi-magnify-close</v-icon>
-              <p>没有找到与「{{ searchQuery }}」相关的站点</p>
-              <v-btn size="small" variant="tonal" class="empty-search-btn" @click="performSearch">
-                用 {{ selectedEngine.title }} 搜索
-              </v-btn>
+              <template v-if="showFavoritesOnly && !isFiltering">
+                <v-icon size="46" class="mb-2">mdi-star-outline</v-icon>
+                <p>还没有收藏，点卡片右上角的 ☆ 就能收藏常用站点</p>
+                <v-btn size="small" variant="tonal" class="empty-search-btn" @click="showFavoritesOnly = false">
+                  查看全部站点
+                </v-btn>
+              </template>
+              <template v-else>
+                <v-icon size="46" class="mb-2">mdi-magnify-close</v-icon>
+                <p>没有找到与「{{ searchQuery }}」相关的站点</p>
+                <v-btn size="small" variant="tonal" class="empty-search-btn" @click="performSearch">
+                  用 {{ selectedEngine.title }} 搜索
+                </v-btn>
+              </template>
             </div>
           </v-container>
         </div>
@@ -226,6 +268,7 @@ import { useDisplay } from 'vuetify'
 
 const STATS_KEY = 'dc-visit-stats';
 const ENGINE_KEY = 'dc-search-engine';
+const FAV_KEY = 'dc-favorites';
 
 export default {
     components: {
@@ -247,6 +290,9 @@ export default {
 			dragOverIndex: null,
 			brokenImages: {},
 			visitStats: {},
+			favorites: [],
+			showFavoritesOnly: false,
+			activeIndex: -1,
 		}
 	},
     setup() {
@@ -261,8 +307,8 @@ export default {
 		isFiltering(){
 			return this.searchQuery.trim().length > 0 && !this.isUrl;
 		},
-		// 过滤后仍带上原始下标，保证编辑/删除/拖拽指向正确的数据
-		displayedCards(){
+		// 搜索匹配（仍带上原始下标，保证编辑/删除/拖拽指向正确的数据）
+		searchMatches(){
 			const all = Array.isArray(this.projectcards) ? this.projectcards : [];
 			const entries = all.map((item, index) => ({ item, index }));
 			if (!this.isFiltering) return entries;
@@ -273,6 +319,13 @@ export default {
 				return haystack.includes(q);
 			});
 		},
+		displayedCards(){
+			if (!this.showFavoritesOnly) return this.searchMatches;
+			return this.searchMatches.filter(({ item }) => this.isFavorite(item.url));
+		},
+		favoriteCount(){
+			return this.favorites.length;
+		},
 		recentCards(){
 			const all = Array.isArray(this.projectcards) ? this.projectcards : [];
 			return all
@@ -281,8 +334,20 @@ export default {
 				.slice(0, 6);
 		}
 	},
+	watch: {
+		searchQuery(){
+			this.activeIndex = -1;
+		},
+		showFavoritesOnly(){
+			this.activeIndex = -1;
+		},
+		displayedCards(){
+			if (this.activeIndex >= this.displayedCards.length) this.activeIndex = -1;
+		}
+	},
 	mounted(){
 		this.loadStats();
+		this.loadFavorites();
 		this.restoreEngine();
 		window.addEventListener('keydown', this.handleGlobalKey);
 	},
@@ -303,6 +368,61 @@ export default {
 			} catch (e) {
 				this.visitStats = {};
 			}
+		},
+		loadFavorites(){
+			try {
+				const saved = JSON.parse(localStorage.getItem(FAV_KEY) || '[]');
+				this.favorites = Array.isArray(saved) ? saved.filter(Boolean) : [];
+			} catch (e) {
+				this.favorites = [];
+			}
+		},
+		isFavorite(url){
+			return !!url && this.favorites.includes(url);
+		},
+		toggleFavorite(item){
+			if (!item || !item.url) return;
+			const next = this.favorites.includes(item.url)
+				? this.favorites.filter(u => u !== item.url)
+				: [...this.favorites, item.url];
+			this.favorites = next;
+			try { localStorage.setItem(FAV_KEY, JSON.stringify(next)); } catch (e) { /* 隐私模式下忽略 */ }
+		},
+		toggleFavoritesOnly(){
+			this.showFavoritesOnly = !this.showFavoritesOnly;
+		},
+		moveActive(delta){
+			const total = this.displayedCards.length;
+			if (total === 0) return;
+			let next = this.activeIndex + delta;
+			if (next < 0) next = total - 1;
+			if (next >= total) next = 0;
+			this.activeIndex = next;
+			this.$nextTick(() => {
+				const el = document.querySelector('.project-card.active');
+				if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+			});
+		},
+		// 把匹配到的关键词切成片段，交给模板渲染成 <mark>，避免使用 v-html
+		highlightParts(text){
+			const raw = text == null ? '' : String(text);
+			const q = this.searchQuery.trim();
+			if (!q || this.isUrl) return [{ text: raw, hit: false }];
+			const lower = raw.toLowerCase();
+			const ql = q.toLowerCase();
+			const parts = [];
+			let cursor = 0;
+			while (cursor < raw.length) {
+				const idx = lower.indexOf(ql, cursor);
+				if (idx === -1) {
+					parts.push({ text: raw.slice(cursor), hit: false });
+					break;
+				}
+				if (idx > cursor) parts.push({ text: raw.slice(cursor, idx), hit: false });
+				parts.push({ text: raw.slice(idx, idx + q.length), hit: true });
+				cursor = idx + q.length;
+			}
+			return parts.length ? parts : [{ text: raw, hit: false }];
 		},
 		recordVisit(url){
 			if (!url) return;
@@ -362,6 +482,10 @@ export default {
 			if (!query) return;
 			if (this.isUrl) {
 				this.openUrl(query);
+				return;
+			}
+			if (this.activeIndex >= 0 && this.displayedCards[this.activeIndex]) {
+				this.openCard(this.displayedCards[this.activeIndex].item);
 				return;
 			}
 			if (this.displayedCards.length > 0) {
@@ -669,6 +793,57 @@ export default {
 	color: #fff;
 	letter-spacing: 2px;
 	text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+/* 收藏星标 */
+.fav-btn {
+	position: absolute;
+	top: 6px;
+	right: 6px;
+	width: 32px;
+	height: 32px;
+	border: none;
+	border-radius: 50%;
+	display: grid;
+	place-items: center;
+	background: rgba(20, 20, 24, 0.45);
+	color: #fff;
+	cursor: pointer;
+	opacity: 0.88;
+	backdrop-filter: blur(6px);
+	transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease;
+	&:hover {
+		transform: scale(1.12);
+		background: rgba(20, 20, 24, 0.68);
+		opacity: 1;
+	}
+	&.is-fav {
+		color: #ffd54f;
+	}
+}
+
+/* 搜索关键词高亮 */
+.search-mark {
+	background: rgba(255, 213, 79, 0.34);
+	color: inherit;
+	padding: 0 1px;
+	border-radius: 4px;
+}
+
+/* 键盘 ↑↓ 选中的卡片 */
+.project-card.active {
+	outline: 2px solid var(--leleo-vcard-color);
+	outline-offset: 3px;
+	box-shadow: 0 12px 26px rgba(0, 0, 0, 0.35);
+}
+
+.fav-filter-chip {
+	transition: background 0.2s ease;
+	cursor: pointer;
+}
+.fav-filter-active {
+	background: rgba(255, 213, 79, 0.22) !important;
+	color: #ffd54f;
 }
 
 .card-title {

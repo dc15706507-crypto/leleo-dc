@@ -525,9 +525,28 @@ export default {
       this.adminPasswordInput = '';
       this.passwordError = false;
     },
-    verifyAdminPassword() {
-      const correctPassword = this.configdata.adminPassword || 'admin';
-      if (this.adminPasswordInput === correctPassword) {
+    // 把明文密码转成 SHA-256 十六进制串（配置里只保存哈希，不再保存明文）
+    async sha256Hex(text) {
+      try {
+        const data = new TextEncoder().encode(String(text));
+        const digest = await crypto.subtle.digest('SHA-256', data);
+        return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+      } catch (e) {
+        return null;
+      }
+    },
+    // 兼容两种配置：新增的 adminPasswordHash，以及旧的明文 adminPassword
+    async checkAdminPassword(input) {
+      const value = String(input == null ? '' : input).trim();
+      if (this.configdata.adminPasswordHash) {
+        const hash = await this.sha256Hex(value);
+        return !!hash && hash === this.configdata.adminPasswordHash;
+      }
+      return value === (this.configdata.adminPassword || 'admin');
+    },
+    async verifyAdminPassword() {
+      const ok = await this.checkAdminPassword(this.adminPasswordInput);
+      if (ok) {
         this.isAdminMode = true;
         this.passwordError = false;
         this.closeAdminPasswordDialog();
@@ -823,7 +842,7 @@ export default {
         this.$refs.changePasswordForm.resetValidation();
       }
     },
-    changeAdminPassword() {
+    async changeAdminPassword() {
       // 手动验证字段
       if (!this.currentPassword || !this.currentPassword.trim()) {
         this.passwordChangeError = '请输入当前密码';
@@ -845,9 +864,9 @@ export default {
         return;
       }
 
-      // 验证当前密码
-      const currentCorrectPassword = this.configdata.adminPassword || 'admin';
-      if (this.currentPassword.trim() !== currentCorrectPassword) {
+      // 验证当前密码（哈希或旧明文）
+      const currentOk = await this.checkAdminPassword(this.currentPassword);
+      if (!currentOk) {
         this.passwordChangeError = '当前密码错误';
         return;
       }
@@ -858,8 +877,15 @@ export default {
         return;
       }
 
-      // 更新密码
-      this.configdata.adminPassword = this.newPassword.trim();
+      // 更新密码：只保存哈希，并移除可能残留的明文
+      const hash = await this.sha256Hex(this.newPassword.trim());
+      if (!hash) {
+        this.passwordChangeError = '当前浏览器不支持加密，无法保存新密码';
+        return;
+      }
+      this.configdata.adminPasswordHash = hash;
+      delete this.configdata.adminPassword;
+      // 同步到 cookie 无关的本地配置，避免刷新前继续用明文
       this.passwordChangeError = '';
       this.closeChangePasswordDialog();
       this.showSaveSuccessDialog('管理员密码已修改，提交到 GitHub 后永久生效');
