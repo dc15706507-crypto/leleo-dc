@@ -131,7 +131,11 @@
                 <v-card
                   class="project-card"
                   :class="{'draggable': isAdminMode, 'dragging': draggedIndex === entry.index, 'drag-over': dragOverIndex === entry.index}"
+                  role="link"
+                  tabindex="0"
+                  :aria-label="entry.item.title + '：' + (entry.item.subtitle || '')"
                   @click="onCardClick(entry.item)"
+                  @keydown.enter.prevent="onCardClick(entry.item)"
                   @dblclick="isAdminMode && $emit('open-edit-project-dialog', entry.index)"
                   :draggable="isAdminMode"
                   @dragstart="handleDragStart(entry.index, $event)"
