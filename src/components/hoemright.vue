@@ -163,45 +163,21 @@
                   @dragleave="handleDragLeave(entry.index)"
                   @drop.prevent="handleDrop(entry.index, $event)"
                 >
-                  <div
-                    class="card-cover"
-                    :class="{ 'is-icon': isIconCard(entry) }"
-                    :style="isIconCard(entry) ? fallbackStyle(entry.item) : null"
-                  >
-                    <template v-if="isIconCard(entry)">
-                      <div v-if="!brokenImages[entry.index]" class="icon-badge">
-                        <img
-                          :src="entry.item.img"
-                          :alt="entry.item.title"
-                          loading="lazy"
-                          decoding="async"
-                          @load="onCoverLoad(entry.index, $event)"
-                          @error="brokenImages[entry.index] = true"
-                        />
-                      </div>
-                      <div
-                        v-else
-                        class="cover-fallback"
-                        aria-hidden="true"
-                      >{{ fallbackText(entry.item) }}</div>
-                    </template>
-                    <template v-else>
-                      <img
-                        v-if="!brokenImages[entry.index]"
-                        :src="entry.item.img"
-                        :alt="entry.item.title"
-                        loading="lazy"
-                        decoding="async"
-                        @load="onCoverLoad(entry.index, $event)"
-                        @error="brokenImages[entry.index] = true"
-                      />
-                      <div
-                        v-else
-                        class="cover-fallback"
-                        :style="fallbackStyle(entry.item)"
-                        aria-hidden="true"
-                      >{{ fallbackText(entry.item) }}</div>
-                    </template>
+                  <div class="card-cover">
+                    <img
+                      v-if="!brokenImages[entry.index]"
+                      :src="entry.item.img"
+                      :alt="entry.item.title"
+                      loading="lazy"
+                      decoding="async"
+                      @error="brokenImages[entry.index] = true"
+                    />
+                    <div
+                      v-else
+                      class="cover-fallback"
+                      :style="fallbackStyle(entry.item)"
+                      aria-hidden="true"
+                    >{{ fallbackText(entry.item) }}</div>
 
                     <button
                       type="button"
@@ -324,7 +300,6 @@ export default {
 			favorites: [],
 			showFavoritesOnly: false,
 			activeIndex: -1,
-			iconImages: {},
 			cardClickTimer: null,
 		}
 	},
@@ -497,20 +472,6 @@ export default {
 				this.cardClickTimer = null;
 			}
 			this.$emit('open-edit-project-dialog', entry.index);
-		},
-		// 根据文件名先猜一下是不是图标，图片加载后会用真实宽高重新判断
-		looksLikeIcon(img){
-			return /\/icons\//.test(img || '') || /favicon|logo/i.test(img || '') || /\.ico(\?|$)/i.test(img || '');
-		},
-		isIconCard(entry){
-			if (this.iconImages[entry.index] !== undefined) return this.iconImages[entry.index];
-			return !!entry.item.icon || this.looksLikeIcon(entry.item.img);
-		},
-		onCoverLoad(index, event){
-			const img = event && event.target;
-			if (!img || !img.naturalWidth || !img.naturalHeight) return;
-			const isIcon = img.naturalWidth / img.naturalHeight < 1.4;
-			if (this.iconImages[index] !== isIcon) this.iconImages[index] = isIcon;
 		},
 		resetFilters(){
 			this.searchQuery = '';
@@ -852,35 +813,6 @@ export default {
 .project-card:hover .card-cover img {
 	transform: scale(1.06);
 	opacity: 1;
-}
-
-/* 图标模式：站点图标居中显示在白色徽章里，不再被拉伸成 16:9 封面 */
-.card-cover.is-icon {
-	display: grid;
-	place-items: center;
-}
-.icon-badge {
-	width: 64px;
-	height: 64px;
-	border-radius: 16px;
-	background: #fff;
-	display: grid;
-	place-items: center;
-	box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
-	transition: transform 0.3s ease;
-}
-.icon-badge img {
-	width: 40px;
-	height: 40px;
-	object-fit: contain;
-	opacity: 1;
-	transform: none;
-}
-.project-card:hover .card-cover.is-icon .icon-badge {
-	transform: scale(1.06) rotate(-3deg);
-}
-.project-card:hover .card-cover.is-icon .icon-badge img {
-	transform: none;
 }
 
 .cover-fallback {
