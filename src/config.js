@@ -30,9 +30,9 @@ const config = {
 		"pc": {
 			"type": "pic",
 			"datainfo": {
-				"title": "诺叶睦",
-				"preview": "/img/wallpaper/dynamic/诺叶睦/preview - pre.jpg",
-				"url": "/img/wallpaper/dynamic/诺叶睦/preview.jpg"
+				"title": "书房夜晚",
+				"preview": "/img/wallpaper/static/书房夜晚/image-pre.webp",
+				"url": "/img/wallpaper/static/书房夜晚/image.png"
 			}
 		},
 		"mobile": {
